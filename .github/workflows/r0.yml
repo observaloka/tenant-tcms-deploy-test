@@ -1,0 +1,7 @@
+name: r0-self-hosted-check
+on: [workflow_dispatch]
+jobs:
+  hello:
+    runs-on: [self-hosted, aloka-r0]
+    steps:
+      - run: echo "self-hosted runner works on $(hostname) $(uname -m)"
