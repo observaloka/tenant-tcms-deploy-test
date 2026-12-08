@@ -2,6 +2,8 @@ name: r0-self-hosted-check
 on: [workflow_dispatch]
 jobs:
   hello:
-    runs-on: [self-hosted, aloka-r0]
+    runs-on: [self-hosted, aloka-ci]
     steps:
-      - run: echo "self-hosted runner works on $(hostname) $(uname -m)"
+      - run: |
+          echo "runner on $(hostname)"; docker version --format "{{.Server.Version}}"; docker buildx version; kubectl version --client=true | head -1; helm version --short; aws --version; uv --version; node --version; python3.13 --version; terraform version | head -1; gh --version | head -1
+          docker run --rm hello-world | head -2
