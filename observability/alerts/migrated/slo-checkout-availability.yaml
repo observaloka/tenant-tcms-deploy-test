@@ -1,0 +1,36 @@
+# Migrated from datadog SLO slo-availability by aloka-migrator. Burn-rate alerts; rendered once per environment by scripts/render.py.
+groups:
+- name: migrated-slo-checkout-availability
+  rules:
+  - alert: CheckoutAvailabilityFastBurn
+    expr: (1 - (sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod", http_response_status_code!~"5.*"}[1h])) / sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod"}[1h])))) > 0.072 and (1 - (sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod", http_response_status_code!~"5.*"}[5m])) / sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod"}[5m])))) > 0.072
+    labels:
+      severity: critical
+      team: payments
+      service: checkout
+      application: app-00000
+      business: retail
+      env: prod
+      managed_by: observaloka
+    annotations:
+      summary: 'Checkout availability (checkout): error budget burning 14.4x too fast'
+      description: Over 1h and 5m the error ratio is above 14.4 times the budget of the 99.5% objective over 30 days.
+      migrated_from: datadog SLO slo-availability
+      slo_target: '99.5'
+      slo_window: 30d
+  - alert: CheckoutAvailabilitySlowBurn
+    expr: (1 - (sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod", http_response_status_code!~"5.*"}[6h])) / sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod"}[6h])))) > 0.03 and (1 - (sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod", http_response_status_code!~"5.*"}[30m])) / sum (rate(http_server_request_duration_seconds_count{job="app-00000/checkout", deployment_environment_name="prod"}[30m])))) > 0.03
+    labels:
+      severity: warning
+      team: payments
+      service: checkout
+      application: app-00000
+      business: retail
+      env: prod
+      managed_by: observaloka
+    annotations:
+      summary: 'Checkout availability (checkout): error budget burning 6.0x too fast'
+      description: Over 6h and 30m the error ratio is above 6.0 times the budget of the 99.5% objective over 30 days.
+      migrated_from: datadog SLO slo-availability
+      slo_target: '99.5'
+      slo_window: 30d

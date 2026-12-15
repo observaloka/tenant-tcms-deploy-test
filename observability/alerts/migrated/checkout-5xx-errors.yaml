@@ -1,0 +1,18 @@
+# Migrated from datadog monitor 1002 by aloka-migrator. Rendered once per environment by scripts/render.py (migrated scope).
+groups:
+- name: migrated-checkout-5xx-errors
+  rules:
+  - alert: Checkout5xxErrors
+    expr: sum (increase(http_server_request_duration_seconds_count{deployment_environment_name="prod", job="app-00000/checkout", http_response_status_code=~"5.."}[10m])) > 50
+    labels:
+      severity: critical
+      team: payments
+      service: checkout
+      application: app-00000
+      business: retail
+      env: prod
+      managed_by: observaloka
+    annotations:
+      summary: Checkout 5xx errors (checkout)
+      description: More than 50 failed checkout requests in 10 minutes.
+      migrated_from: datadog monitor 1002

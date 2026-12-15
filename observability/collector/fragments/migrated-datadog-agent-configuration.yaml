@@ -1,0 +1,32 @@
+# Migrated from datadog collection datadog-agent by aloka-migrator. Select it with agent_fragments: [migrated-datadog-agent-configuration] in environments/<env>/environment.yaml. Secrets come from the environment, never this file.
+aloka:
+  pipelines:
+    metrics:
+      receivers:
+      - prometheus/migrated
+      - postgresql/migrated-1
+    logs:
+      receivers:
+      - filelog/migrated-1
+receivers:
+  filelog/migrated-1:
+    include:
+    - /var/log/checkout/*.log
+    start_at: end
+    resource:
+      service.name: checkout
+  prometheus/migrated:
+    config:
+      scrape_configs:
+      - job_name: checkout_app
+        scrape_interval: 1m
+        scheme: http
+        metrics_path: /metrics
+        static_configs:
+        - targets:
+          - localhost:9102
+  postgresql/migrated-1:
+    endpoint: db.internal:5432
+    collection_interval: 1m
+    username: datadog
+    password: ${env:POSTGRES_PASSWORD}

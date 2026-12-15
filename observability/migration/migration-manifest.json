@@ -1,0 +1,356 @@
+{
+  "converted": [
+    {
+      "compare": "alert_state",
+      "files": [
+        "observability/alerts/migrated/checkout-cpu-high.yaml"
+      ],
+      "kind": "monitor",
+      "mappings": [
+        {
+          "entry": "host.cpu.user",
+          "equivalence": "approximate",
+          "note": "OpenTelemetry host metrics report system.cpu.utilization per CPU and state as a ratio; averaged over CPUs it equals the Datadog and CloudWatch agent percentage.",
+          "source_metric": "system.cpu.user",
+          "target_metric": "system_cpu_utilization_ratio"
+        }
+      ],
+      "name": "Checkout CPU high",
+      "service": "checkout",
+      "source_id": "1001",
+      "source_query": "avg:system.cpu.user{env:prod,service:checkout} by {host}",
+      "target_query": "avg by (host_name) (avg_over_time(system_cpu_utilization_ratio{deployment_environment_name=\"prod\", job=\"app-00000/checkout\", state=\"user\"}[5m]))"
+    },
+    {
+      "compare": "alert_state",
+      "files": [
+        "observability/alerts/migrated/checkout-5xx-errors.yaml"
+      ],
+      "kind": "monitor",
+      "mappings": [
+        {
+          "entry": "http.server.errors",
+          "equivalence": "approximate",
+          "note": "Datadog counts error spans; the OpenTelemetry form counts 5xx responses.",
+          "source_metric": "trace.http.request.errors",
+          "target_metric": "http_server_request_duration_seconds_count"
+        }
+      ],
+      "name": "Checkout 5xx errors",
+      "service": "checkout",
+      "source_id": "1002",
+      "source_query": "sum:trace.http.request.errors{env:prod,service:checkout}.as_count()",
+      "target_query": "sum (increase(http_server_request_duration_seconds_count{deployment_environment_name=\"prod\", job=\"app-00000/checkout\", http_response_status_code=~\"5..\"}[10m]))"
+    },
+    {
+      "compare": "series",
+      "files": [
+        "observability/dashboards/migrated/checkout-overview.json"
+      ],
+      "kind": "dashboard",
+      "mappings": [
+        {
+          "entry": "host.cpu.user",
+          "equivalence": "approximate",
+          "note": "OpenTelemetry host metrics report system.cpu.utilization per CPU and state as a ratio; averaged over CPUs it equals the Datadog and CloudWatch agent percentage.",
+          "source_metric": "system.cpu.user",
+          "target_metric": "system_cpu_utilization_ratio"
+        },
+        {
+          "entry": "http.server.requests",
+          "equivalence": "approximate",
+          "note": "Datadog APM trace metrics and OpenTelemetry http.server.request.duration count the same requests when both instrument the same server spans.",
+          "source_metric": "trace.http.request.hits",
+          "target_metric": "http_server_request_duration_seconds_count"
+        },
+        {
+          "entry": "host.memory.used",
+          "equivalence": "exact",
+          "source_metric": "system.mem.used",
+          "target_metric": "system_memory_usage_bytes"
+        }
+      ],
+      "name": "Checkout overview",
+      "service": null,
+      "source_id": "abc-123-def",
+      "source_query": "",
+      "target_query": "avg by (host_name) (system_cpu_utilization_ratio{job=\"app-00000/checkout\", state=\"user\"})"
+    },
+    {
+      "compare": "series",
+      "files": [
+        "observability/alerts/migrated/slo-checkout-availability.yaml"
+      ],
+      "kind": "slo",
+      "mappings": [
+        {
+          "entry": "http.server.requests",
+          "equivalence": "approximate",
+          "note": "Datadog APM trace metrics and OpenTelemetry http.server.request.duration count the same requests when both instrument the same server spans.",
+          "source_metric": "trace.http.request.hits",
+          "target_metric": "http_server_request_duration_seconds_count"
+        }
+      ],
+      "name": "Checkout availability",
+      "service": "checkout",
+      "source_id": "slo-availability",
+      "source_query": "sum:trace.http.request.hits{service:checkout,env:prod,!http.status_code:5*}.as_count() / sum:trace.http.request.hits{service:checkout,env:prod}.as_count()",
+      "target_query": "(1 - (sum (rate(http_server_request_duration_seconds_count{job=\"app-00000/checkout\", deployment_environment_name=\"prod\", http_response_status_code!~\"5.*\"}[1h])) / sum (rate(http_server_request_duration_seconds_count{job=\"app-00000/checkout\", deployment_environment_name=\"prod\"}[1h]))))"
+    },
+    {
+      "compare": "none",
+      "files": [
+        "observability/collector/fragments/migrated-datadog-agent-configuration.yaml"
+      ],
+      "kind": "collection",
+      "mappings": [],
+      "name": "Datadog Agent configuration",
+      "service": null,
+      "source_id": "datadog-agent",
+      "source_query": "",
+      "target_query": "host metrics (cpu, memory, disk, filesystem, network, load) come from aloka-otel-template's host-metrics fragment on a VM or the chart's host-metrics preset on Kubernetes"
+    }
+  ],
+  "dual_run": {
+    "cost_note": "Both vendors bill during this window. It is not waste until the end date passes.",
+    "end_date": "2027-01-14",
+    "intended": true,
+    "label": "intended",
+    "pairs": [
+      {
+        "compare": "alert_state",
+        "id": "monitor:1001",
+        "kind": "monitor",
+        "name": "Checkout CPU high",
+        "scale": 0.01,
+        "source": {
+          "id": "1001",
+          "query": "avg:system.cpu.user{env:prod,service:checkout} by {host}",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/alerts/migrated/checkout-cpu-high.yaml",
+          "query": "avg by (host_name) (avg_over_time(system_cpu_utilization_ratio{deployment_environment_name=\"prod\", job=\"app-00000/checkout\", state=\"user\"}[5m]))",
+          "vendor": "otel"
+        }
+      },
+      {
+        "compare": "alert_state",
+        "id": "monitor:1002",
+        "kind": "monitor",
+        "name": "Checkout 5xx errors",
+        "scale": 1.0,
+        "source": {
+          "id": "1002",
+          "query": "sum:trace.http.request.errors{env:prod,service:checkout}.as_count()",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/alerts/migrated/checkout-5xx-errors.yaml",
+          "query": "sum (increase(http_server_request_duration_seconds_count{deployment_environment_name=\"prod\", job=\"app-00000/checkout\", http_response_status_code=~\"5..\"}[10m]))",
+          "vendor": "otel"
+        }
+      },
+      {
+        "compare": "series",
+        "id": "dashboard:abc-123-def:0",
+        "kind": "widget",
+        "name": "CPU user by host",
+        "scale": 0.01,
+        "source": {
+          "id": "abc-123-def",
+          "query": "avg:system.cpu.user{service:checkout} by {host}",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/dashboards/migrated/checkout-overview.json",
+          "query": "avg by (host_name) (system_cpu_utilization_ratio{job=\"app-00000/checkout\", state=\"user\"})",
+          "vendor": "otel"
+        }
+      },
+      {
+        "compare": "series",
+        "id": "dashboard:abc-123-def:1",
+        "kind": "widget",
+        "name": "Requests per second",
+        "scale": 1.0,
+        "source": {
+          "id": "abc-123-def",
+          "query": "sum:trace.http.request.hits{service:checkout,env:prod}.as_rate()",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/dashboards/migrated/checkout-overview.json",
+          "query": "sum (rate(http_server_request_duration_seconds_count{job=\"app-00000/checkout\", deployment_environment_name=\"prod\"}[5m]))",
+          "vendor": "otel"
+        }
+      },
+      {
+        "compare": "series",
+        "id": "dashboard:abc-123-def:3",
+        "kind": "widget",
+        "name": "Memory used",
+        "scale": 1.0,
+        "source": {
+          "id": "abc-123-def",
+          "query": "avg:system.mem.used{service:checkout} by {host}",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/dashboards/migrated/checkout-overview.json",
+          "query": "avg by (host_name) (system_memory_usage_bytes{job=\"app-00000/checkout\", state=\"used\"})",
+          "vendor": "otel"
+        }
+      },
+      {
+        "compare": "series",
+        "id": "slo:slo-availability",
+        "kind": "slo",
+        "name": "Checkout availability",
+        "scale": 1.0,
+        "source": {
+          "id": "slo-availability",
+          "vendor": "datadog"
+        },
+        "target": {
+          "path": "observability/alerts/migrated/slo-checkout-availability.yaml",
+          "vendor": "otel"
+        }
+      }
+    ],
+    "reason": "Planned dual-running while moving from datadog to otel: both vendors collect and alert so their results can be compared before the source is switched off.",
+    "start": "2026-12-15"
+  },
+  "files": [
+    {
+      "asset": "1002",
+      "path": "observability/alerts/migrated/checkout-5xx-errors.yaml",
+      "sha256": "sha256:ac4b5d354f83d7d9ee9a0da96147123dfd259b9e849e2b682d6aa221c84ff619",
+      "template": "aloka-gf-template"
+    },
+    {
+      "asset": "1001",
+      "path": "observability/alerts/migrated/checkout-cpu-high.yaml",
+      "sha256": "sha256:0ddf3491aa7b13db9c8fab864b16855aab4993671dc38aa07c61161dafd8b62a",
+      "template": "aloka-gf-template"
+    },
+    {
+      "asset": "slo-availability",
+      "path": "observability/alerts/migrated/slo-checkout-availability.yaml",
+      "sha256": "sha256:16a2d100d7a89d5a9fa4612d74b434e5145eee0db19480b3ab11b1a051f54d20",
+      "template": "aloka-gf-template"
+    },
+    {
+      "asset": "datadog-agent",
+      "path": "observability/collector/fragments/migrated-datadog-agent-configuration.yaml",
+      "sha256": "sha256:fa57964ed59e56e94bd955592b3809e9787b35233294faaf56ef513d467d6ba7",
+      "template": "aloka-otel-template"
+    },
+    {
+      "asset": "abc-123-def",
+      "path": "observability/dashboards/migrated/checkout-overview.json",
+      "sha256": "sha256:5adba15d546f24aff4292c6f2252457253adda2f25b18a58138b8cb0222bd7df",
+      "template": "aloka-gf-template"
+    },
+    {
+      "asset": "migration",
+      "path": "observability/migration/MIGRATION.md",
+      "sha256": "sha256:0123e23b42ba7feecc96f1a2d8b38a443ddf95dda2f92a667cc449c45bba70e6",
+      "template": "report"
+    }
+  ],
+  "identity": {
+    "application": "app-00000",
+    "business": "retail",
+    "env": "prod",
+    "service": "checkout",
+    "team": "payments"
+  },
+  "migrator_version": "0.1.0",
+  "rollback": {
+    "files_added": [
+      "observability/alerts/migrated/checkout-5xx-errors.yaml",
+      "observability/alerts/migrated/checkout-cpu-high.yaml",
+      "observability/alerts/migrated/slo-checkout-availability.yaml",
+      "observability/collector/fragments/migrated-datadog-agent-configuration.yaml",
+      "observability/dashboards/migrated/checkout-overview.json",
+      "observability/migration/MIGRATION.md"
+    ],
+    "manifest": "observability/migration/migration-manifest.json",
+    "source_untouched": true,
+    "steps": [
+      "Revert the migration pull request, or run `aloka-migrator rollback --manifest <manifest> --root <repo> --apply` to delete the files it added.",
+      "Nothing in datadog was changed by the migration: its monitors, dashboards, SLOs and agents keep working, so no restore is needed there.",
+      "End the dual-run: the target stops alerting once its files are removed and applied by your pipeline."
+    ]
+  },
+  "schema_version": "aloka.migration.v1",
+  "source": "datadog",
+  "strict_metric_mapping": true,
+  "summary": {
+    "approximate_mappings": 5,
+    "converted": {
+      "collection": 1,
+      "dashboard": 1,
+      "monitor": 2,
+      "slo": 1
+    },
+    "files": 5,
+    "unsupported": 7
+  },
+  "target": "otel",
+  "unsupported": [
+    {
+      "detail": "anomalies",
+      "kind": "monitor",
+      "name": "Checkout load anomaly",
+      "reason": "function_not_supported",
+      "source_id": "1003"
+    },
+    {
+      "detail": "log alert",
+      "kind": "monitor",
+      "name": "Checkout error logs",
+      "reason": "monitor_type_not_supported",
+      "source_id": "1004"
+    },
+    {
+      "detail": "checkout.queue.depth is not in the metric catalogue or the customer metric map",
+      "kind": "monitor",
+      "name": "Checkout queue depth",
+      "reason": "metric_unmapped",
+      "source_id": "1005"
+    },
+    {
+      "detail": "log_stream",
+      "kind": "widget",
+      "name": "Checkout logs",
+      "parent_id": "abc-123-def",
+      "reason": "widget_type_not_supported",
+      "source_id": "abc-123-def:4"
+    },
+    {
+      "detail": "query1 / query2",
+      "kind": "widget",
+      "name": "Error ratio",
+      "parent_id": "abc-123-def",
+      "reason": "formula_not_supported",
+      "source_id": "abc-123-def:5"
+    },
+    {
+      "detail": "monitor",
+      "kind": "slo",
+      "name": "Checkout uptime (monitor based)",
+      "reason": "slo_type_not_supported",
+      "source_id": "slo-monitor"
+    },
+    {
+      "detail": "http_check",
+      "kind": "collection",
+      "name": "http_check",
+      "parent_id": "datadog-agent",
+      "reason": "integration_not_mapped",
+      "source_id": "conf.d/http_check.d/conf.yaml"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Migrated from datadog monitor 1001 by aloka-migrator. Rendered once per environment by scripts/render.py (migrated scope).
+groups:
+- name: migrated-checkout-cpu-high
+  rules:
+  - alert: CheckoutCPUHigh
+    expr: avg by (host_name) (avg_over_time(system_cpu_utilization_ratio{deployment_environment_name="prod", job="app-00000/checkout", state="user"}[5m])) > 0.9
+    labels:
+      severity: critical
+      team: payments
+      service: checkout
+      application: app-00000
+      business: retail
+      env: prod
+      managed_by: observaloka
+    annotations:
+      summary: Checkout CPU high (checkout)
+      description: CPU on a checkout host is above 90%. @slack-checkout
+      migrated_from: datadog monitor 1001
+  - alert: CheckoutCPUHighWarning
+    expr: avg by (host_name) (avg_over_time(system_cpu_utilization_ratio{deployment_environment_name="prod", job="app-00000/checkout", state="user"}[5m])) > 0.8
+    labels:
+      severity: warning
+      team: payments
+      service: checkout
+      application: app-00000
+      business: retail
+      env: prod
+      managed_by: observaloka
+    annotations:
+      summary: 'Checkout CPU high (checkout): warning'
+      description: CPU on a checkout host is above 90%. @slack-checkout
+      migrated_from: datadog monitor 1001
